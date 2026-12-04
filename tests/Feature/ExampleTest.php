@@ -218,6 +218,7 @@ class ExampleTest extends TestCase
         $response->assertSee('Welcome Back');
         $response->assertSee('Sign In to GreenGrocer');
         $response->assertSee('Forgot password?');
+        $response->assertSee('data-password-toggle', false);
         $response->assertDontSee('admin@greengrocer.local');
         $response->assertDontSee('password123');
     }
@@ -230,6 +231,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/register');
         $response->assertStatus(200);
         $response->assertSee('Join GreenGrocer');
+        $response->assertSee('data-password-toggle', false);
     }
 
     /**

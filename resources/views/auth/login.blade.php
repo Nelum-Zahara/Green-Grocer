@@ -47,13 +47,7 @@
                             Forgot password?
                         </a>
                     </div>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        required 
-                        placeholder="••••••••"
-                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                    >
+                    <x-password-input name="password" autocomplete="current-password" />
                     @error('password')
                         <span class="text-rose-600 text-xs block mt-1 font-semibold">{{ $message }}</span>
                     @enderror

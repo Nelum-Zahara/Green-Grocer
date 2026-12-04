@@ -60,13 +60,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Create Password (min. 8 characters)
                     </label>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        required 
-                        placeholder="••••••••"
-                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                    >
+                    <x-password-input name="password" autocomplete="new-password" />
                     @error('password')
                         <span class="text-rose-600 text-xs block mt-1 font-semibold">{{ $message }}</span>
                     @enderror
@@ -77,13 +71,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Confirm Password
                     </label>
-                    <input 
-                        type="password" 
-                        name="password_confirmation" 
-                        required 
-                        placeholder="••••••••"
-                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                    >
+                    <x-password-input name="password_confirmation" autocomplete="new-password" />
                 </div>
 
                 <div class="text-[11px] text-stone-500 pt-1 leading-relaxed">
