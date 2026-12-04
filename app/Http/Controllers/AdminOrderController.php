@@ -36,7 +36,7 @@ class AdminOrderController extends Controller
             'pending_orders' => Order::whereIn('status', ['pending', 'confirmed', 'packing'])->count(),
             'out_orders' => Order::where('status', 'out_for_delivery')->count(),
             'delivered_orders' => Order::where('status', 'delivered')->count(),
-            'total_revenue' => Order::sum('total_amount'),
+            'total_revenue' => Order::where('status', '!=', 'cancelled')->sum('total_amount'),
         ];
 
         return view('admin.orders.index', compact('orders', 'metrics'));

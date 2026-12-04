@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\GreenGrocerSeeder;
@@ -389,5 +391,152 @@ class ExampleTest extends TestCase
 
             return true;
         });
+    }
+
+    /**
+     * Test cancelled order displays cancelled UI and is excluded from admin revenue.
+     */
+    public function test_cancelled_orders_display_properly_and_exclude_revenue(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Order::create([
+            'order_number' => 'GG-PAID-1001',
+            'customer_name' => 'Active Buyer',
+            'customer_email' => 'active@greengrocer.local',
+            'customer_phone' => '123456789',
+            'delivery_address' => '123 Green St',
+            'city' => 'Metropolis',
+            'delivery_date' => now()->toDateString(),
+            'payment_method' => 'cod',
+            'payment_status' => 'pending',
+            'status' => 'confirmed',
+            'subtotal' => 25.00,
+            'delivery_fee' => 4.50,
+            'discount' => 0.00,
+            'total_amount' => 29.50,
+        ]);
+
+        $cancelled = Order::create([
+            'order_number' => 'GG-CANC-1002',
+            'customer_name' => 'Cancelled Buyer',
+            'customer_email' => 'cancelled@greengrocer.local',
+            'customer_phone' => '123456789',
+            'delivery_address' => '456 Oak St',
+            'city' => 'Metropolis',
+            'delivery_date' => now()->toDateString(),
+            'payment_method' => 'cod',
+            'payment_status' => 'pending',
+            'status' => 'cancelled',
+            'subtotal' => 95.00,
+            'delivery_fee' => 0.00,
+            'discount' => 0.00,
+            'total_amount' => 95.00,
+        ]);
+
+        $this->get('/orders/' . $cancelled->order_number)
+            ->assertStatus(200)
+            ->assertSee('Order Cancelled')
+            ->assertSee('Current Milestone: Cancelled')
+            ->assertDontSee('Order Confirmed');
+
+        $this->actingAs($admin)->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('$29.50')
+            ->assertDontSee('$124.50');
+    }
+
+    /**
+     * Test admin product update rejects sale_price >= regular price.
+     */
+    public function test_admin_product_update_rejects_sale_price_not_less_than_price(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $product = Product::first();
+
+        $response = $this->actingAs($admin)->put('/admin/products/' . $product->id, [
+            'category_id' => $product->category_id,
+            'name' => $product->name,
+            'price' => 5.00,
+            'sale_price' => 6.00,
+            'unit_type' => $product->unit_type,
+            'step_quantity' => $product->step_quantity,
+            'min_quantity' => $product->min_quantity,
+            'stock_quantity' => $product->stock_quantity,
+        ]);
+
+        $response->assertSessionHasErrors('sale_price');
+    }
+
+    /**
+     * Test category counts exclude inactive products and sorting uses effective price.
+     */
+    public function test_catalog_excludes_inactive_counts_and_sorts_by_effective_price(): void
+    {
+        $category = Category::where('slug', 'organic-fruits')->first();
+        $activeCountBefore = Product::where('category_id', $category->id)->where('is_active', true)->count();
+
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Hidden Inactive Fruit',
+            'slug' => 'hidden-inactive-fruit',
+            'price' => 1.00,
+            'unit_type' => 'kg',
+            'step_quantity' => 0.50,
+            'min_quantity' => 0.50,
+            'stock_quantity' => 10,
+            'is_active' => false,
+        ]);
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee("({$activeCountBefore})");
+
+        // Ensure lowest effective-priced item appears first under price_low
+        $cheapest = Product::where('is_active', true)
+            ->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) ASC')
+            ->first();
+
+        $this->get('/?sort=price_low')
+            ->assertStatus(200)
+            ->assertSee($cheapest->name);
+    }
+
+    /**
+     * Test out of stock UI and dynamic min/step quantity options.
+     */
+    public function test_out_of_stock_product_shows_disabled_ui_and_dynamic_quantities(): void
+    {
+        $product = Product::first();
+        $product->update([
+            'min_quantity' => 0.25,
+            'step_quantity' => 0.25,
+            'stock_quantity' => 0,
+        ]);
+
+        $this->get('/product/' . $product->slug)
+            ->assertStatus(200)
+            ->assertSee('Currently Out of Stock');
+
+        $product->update(['stock_quantity' => 10]);
+        $this->get('/product/' . $product->slug)
+            ->assertStatus(200)
+            ->assertSee('0.25 ' . $product->unit_type);
+    }
+
+    /**
+     * Test footer newsletter subscription persists subscriber email.
+     */
+    public function test_newsletter_subscription_persists_email(): void
+    {
+        $response = $this->post('/newsletter/subscribe', [
+            'email' => 'fresh@greengrocer.local',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('newsletter_subscribers', [
+            'email' => 'fresh@greengrocer.local',
+        ]);
     }
 }

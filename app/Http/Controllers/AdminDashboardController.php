@@ -12,7 +12,7 @@ class AdminDashboardController extends Controller
     public function index(): View
     {
         $metrics = [
-            'total_revenue' => Order::sum('total_amount'),
+            'total_revenue' => Order::where('status', '!=', 'cancelled')->sum('total_amount'),
             'total_orders' => Order::count(),
             'pending_orders' => Order::whereIn('status', ['pending', 'confirmed', 'packing'])->count(),
             'total_products' => Product::count(),

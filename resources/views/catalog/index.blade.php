@@ -127,7 +127,11 @@
                             >
                             <!-- Badge -->
                             <div class="absolute top-3 left-3 flex flex-col gap-1 items-start">
-                                @if($product->is_organic)
+                                @if(!$product->isInStock())
+                                    <span class="bg-stone-900/90 text-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur">
+                                        Out of Stock
+                                    </span>
+                                @elseif($product->is_organic)
                                     <span class="bg-emerald-800/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur">
                                         🌱 100% Organic
                                     </span>
@@ -180,40 +184,37 @@
                         </div>
 
                         <!-- Add to Basket Form -->
-                        <form action="{{ route('cart.add') }}" method="POST" class="flex gap-2 items-center">
-                            @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            
-                            @if(in_array($product->unit_type, ['kg', 'g']))
-                                <select 
-                                    name="quantity" 
-                                    class="text-xs bg-white border border-stone-300 rounded-lg px-2 py-2 font-medium text-stone-700 focus:outline-none focus:border-emerald-600"
-                                >
-                                    <option value="0.5">0.5 {{ $product->unit_type }}</option>
-                                    <option value="1.0" selected>1.0 {{ $product->unit_type }}</option>
-                                    <option value="1.5">1.5 {{ $product->unit_type }}</option>
-                                    <option value="2.0">2.0 {{ $product->unit_type }}</option>
-                                    <option value="3.0">3.0 {{ $product->unit_type }}</option>
-                                </select>
-                            @else
-                                <select 
-                                    name="quantity" 
-                                    class="text-xs bg-white border border-stone-300 rounded-lg px-2 py-2 font-medium text-stone-700 focus:outline-none focus:border-emerald-600"
-                                >
-                                    <option value="1" selected>1 {{ $product->unit_type }}</option>
-                                    <option value="2">2 {{ $product->unit_type }}s</option>
-                                    <option value="3">3 {{ $product->unit_type }}s</option>
-                                    <option value="5">5 {{ $product->unit_type }}s</option>
-                                </select>
-                            @endif
+                        @if($product->isInStock())
+                            @php $qtyOptions = $product->quantityOptions(); @endphp
+                            <form action="{{ route('cart.add') }}" method="POST" class="flex gap-2 items-center">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
 
-                            <button 
-                                type="submit" 
-                                class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs"
+                                <select 
+                                    name="quantity" 
+                                    class="text-xs bg-white border border-stone-300 rounded-lg px-2 py-2 font-medium text-stone-700 focus:outline-none focus:border-emerald-600"
+                                >
+                                    @foreach($qtyOptions as $opt)
+                                        <option value="{{ $opt }}">{{ $product->formatQuantity($opt) }}</option>
+                                    @endforeach
+                                </select>
+
+                                <button 
+                                    type="submit" 
+                                    class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs"
+                                >
+                                    <span>+ Add</span>
+                                </button>
+                            </form>
+                        @else
+                            <button
+                                type="button"
+                                disabled
+                                class="w-full bg-stone-200 text-stone-500 text-xs font-bold py-2 px-3 rounded-lg cursor-not-allowed"
                             >
-                                <span>+ Add</span>
+                                Currently Out of Stock
                             </button>
-                        </form>
+                        @endif
                     </div>
                 </div>
             @endforeach

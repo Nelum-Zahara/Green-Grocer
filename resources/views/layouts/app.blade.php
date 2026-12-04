@@ -146,7 +146,6 @@
                 <!-- Cart Button -->
                 @php
                     $cart = session()->get('cart', []);
-                    $cartCount = array_sum(array_column($cart, 'quantity'));
                     $cartTotal = 0;
                     foreach ($cart as $item) {
                         $cartTotal += $item['price'] * $item['quantity'];
@@ -277,8 +276,9 @@
                 <div>
                     <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Fresh Newsletter</h4>
                     <p class="text-xs text-stone-400 mb-3">Get notifications when fresh seasonal harvests arrive each Tuesday & Friday.</p>
-                    <form onsubmit="event.preventDefault(); alert('Thank you for subscribing to fresh farm updates!');" class="flex gap-2">
-                        <input type="email" placeholder="Your email address" required class="w-full text-xs bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                    <form action="{{ route('newsletter.subscribe') }}" method="POST" class="flex gap-2">
+                        @csrf
+                        <input type="email" name="email" placeholder="Your email address" required class="w-full text-xs bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
                         <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">Join</button>
                     </form>
                 </div>

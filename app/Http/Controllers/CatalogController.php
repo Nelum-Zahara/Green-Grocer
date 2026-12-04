@@ -14,7 +14,9 @@ class CatalogController extends Controller
      */
     public function index(Request $request): View
     {
-        $categories = Category::withCount('products')->get();
+        $categories = Category::withCount([
+            'products' => fn ($q) => $q->where('is_active', true),
+        ])->get();
 
         $query = Product::with('category')->where('is_active', true);
 
@@ -44,10 +46,10 @@ class CatalogController extends Controller
         $sort = $request->query('sort', 'featured');
         switch ($sort) {
             case 'price_low':
-                $query->orderBy('price', 'asc');
+                $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) ASC');
                 break;
             case 'price_high':
-                $query->orderBy('price', 'desc');
+                $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) DESC');
                 break;
             case 'newest':
                 $query->orderBy('created_at', 'desc');

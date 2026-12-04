@@ -121,7 +121,7 @@ class AdminProductController extends Controller
             'short_description' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0.01',
-            'sale_price' => 'nullable|numeric|min:0.01',
+            'sale_price' => 'nullable|numeric|min:0.01|lt:price',
             'unit_type' => 'required|string|in:kg,g,bunch,piece,pack,litre',
             'step_quantity' => 'required|numeric|min:0.05',
             'min_quantity' => 'required|numeric|min:0.05',

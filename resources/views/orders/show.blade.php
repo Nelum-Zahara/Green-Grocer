@@ -6,18 +6,33 @@
         
         <!-- Confirmation Hero -->
         <div class="text-center mb-10 bg-white rounded-3xl border border-stone-200 p-8 shadow-xs">
-            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-2xl flex items-center justify-center mx-auto mb-4">
-                🌿
-            </div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                Order Confirmed
-            </span>
-            <h1 class="font-display text-3xl font-bold text-stone-900 mt-3 mb-2">
-                Thank You, {{ $order->customer_name }}!
-            </h1>
-            <p class="text-sm text-stone-600 max-w-md mx-auto">
-                We've notified our organic farm partners. Your fresh harvest is being prepared for doorstep delivery.
-            </p>
+            @if($order->status === 'cancelled')
+                <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-700 text-2xl flex items-center justify-center mx-auto mb-4">
+                    ✕
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
+                    Order Cancelled
+                </span>
+                <h1 class="font-display text-3xl font-bold text-stone-900 mt-3 mb-2">
+                    Order Cancelled
+                </h1>
+                <p class="text-sm text-stone-600 max-w-md mx-auto">
+                    This order has been cancelled and will not be dispatched. Contact our support team if you need assistance.
+                </p>
+            @else
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-2xl flex items-center justify-center mx-auto mb-4">
+                    🌿
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+                    Order Confirmed
+                </span>
+                <h1 class="font-display text-3xl font-bold text-stone-900 mt-3 mb-2">
+                    Thank You, {{ $order->customer_name }}!
+                </h1>
+                <p class="text-sm text-stone-600 max-w-md mx-auto">
+                    We've notified our organic farm partners. Your fresh harvest is being prepared for doorstep delivery.
+                </p>
+            @endif
 
             <div class="mt-6 inline-flex flex-wrap items-center justify-center gap-4 bg-stone-50 border border-stone-200 px-6 py-3 rounded-2xl text-xs">
                 <div>
@@ -44,44 +59,54 @@
                 <span>Live Harvest & Delivery Status</span>
             </h2>
 
-            @php
-                $statusOrder = ['pending', 'confirmed', 'packing', 'out_for_delivery', 'delivered'];
-                $currentIdx = array_search($order->status, $statusOrder);
-                if ($currentIdx === false) $currentIdx = 0;
-            @endphp
-
-            <div class="relative">
-                <div class="overflow-hidden mb-6">
-                    <div class="grid grid-cols-5 gap-2 text-center">
-                        @foreach($statusOrder as $idx => $st)
-                            @php
-                                $isCompleted = $idx <= $currentIdx;
-                                $isCurrent = $idx === $currentIdx;
-                            @endphp
-                            <div class="flex flex-col items-center">
-                                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition {{ $isCurrent ? 'bg-emerald-600 text-white ring-4 ring-emerald-100' : ($isCompleted ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-400') }}">
-                                    @if($isCompleted && !$isCurrent)
-                                        ✓
-                                    @else
-                                        {{ $idx + 1 }}
-                                    @endif
-                                </div>
-                                <span class="text-[11px] font-bold {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-stone-800' : 'text-stone-400') }}">
-                                    {{ $statuses[$st]['label'] }}
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 text-xs flex items-start gap-3">
-                    <span class="text-xl">ℹ️</span>
+            @if($order->status === 'cancelled')
+                <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 text-xs flex items-start gap-3">
+                    <span class="text-xl">⚠️</span>
                     <div>
-                        <strong class="text-emerald-950 block text-xs">Current Milestone: {{ $statuses[$order->status]['label'] ?? ucfirst($order->status) }}</strong>
-                        <p class="text-emerald-800 mt-0.5">{{ $statuses[$order->status]['desc'] ?? 'Your delivery is being handled with care.' }}</p>
+                        <strong class="text-rose-950 block text-xs">Current Milestone: Cancelled</strong>
+                        <p class="text-rose-800 mt-0.5">This order was cancelled and removed from the delivery schedule.</p>
                     </div>
                 </div>
-            </div>
+            @else
+                @php
+                    $statusOrder = ['pending', 'confirmed', 'packing', 'out_for_delivery', 'delivered'];
+                    $currentIdx = array_search($order->status, $statusOrder);
+                    if ($currentIdx === false) $currentIdx = 0;
+                @endphp
+
+                <div class="relative">
+                    <div class="overflow-hidden mb-6">
+                        <div class="grid grid-cols-5 gap-2 text-center">
+                            @foreach($statusOrder as $idx => $st)
+                                @php
+                                    $isCompleted = $idx <= $currentIdx;
+                                    $isCurrent = $idx === $currentIdx;
+                                @endphp
+                                <div class="flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition {{ $isCurrent ? 'bg-emerald-600 text-white ring-4 ring-emerald-100' : ($isCompleted ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-400') }}">
+                                        @if($isCompleted && !$isCurrent)
+                                            ✓
+                                        @else
+                                            {{ $idx + 1 }}
+                                        @endif
+                                    </div>
+                                    <span class="text-[11px] font-bold {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-stone-800' : 'text-stone-400') }}">
+                                        {{ $statuses[$st]['label'] }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 text-xs flex items-start gap-3">
+                        <span class="text-xl">ℹ️</span>
+                        <div>
+                            <strong class="text-emerald-950 block text-xs">Current Milestone: {{ $statuses[$order->status]['label'] ?? ucfirst($order->status) }}</strong>
+                            <p class="text-emerald-800 mt-0.5">{{ $statuses[$order->status]['desc'] ?? 'Your delivery is being handled with care.' }}</p>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Order Items Breakdown -->

@@ -77,7 +77,11 @@
                     </div>
                     <div>
                         <span class="text-stone-400 block font-medium">Availability</span>
-                        <strong class="text-emerald-600">In Stock ({{ (int)$product->stock_quantity }} {{ $product->unit_type }}s)</strong>
+                        @if($product->isInStock())
+                            <strong class="text-emerald-600">In Stock ({{ $product->formatQuantity((float) $product->stock_quantity) }})</strong>
+                        @else
+                            <strong class="text-rose-600">Out of Stock</strong>
+                        @endif
                     </div>
                 </div>
 
@@ -87,51 +91,47 @@
                 </div>
 
                 <!-- Add to Cart Form -->
-                <form action="{{ route('cart.add') }}" method="POST" class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                    @csrf
-                    <input type="hidden" name="product_id" value="{{ $product->id }}">
-                    
-                    <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-2">
-                        Select Order Quantity ({{ $product->unit_type }})
-                    </label>
+                @if($product->isInStock())
+                    @php $qtyOptions = $product->quantityOptions(); @endphp
+                    <form action="{{ route('cart.add') }}" method="POST" class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        
+                        <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            Select Order Quantity ({{ $product->unit_type }})
+                        </label>
 
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        @if(in_array($product->unit_type, ['kg', 'g']))
+                        <div class="flex flex-col sm:flex-row gap-3">
                             <select 
                                 name="quantity" 
                                 class="bg-white border border-emerald-300 rounded-xl px-4 py-3 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             >
-                                <option value="0.5">0.5 {{ $product->unit_type }} (${{ number_format($product->effective_price * 0.5, 2) }})</option>
-                                <option value="1.0" selected>1.0 {{ $product->unit_type }} (${{ number_format($product->effective_price * 1.0, 2) }})</option>
-                                <option value="1.5">1.5 {{ $product->unit_type }} (${{ number_format($product->effective_price * 1.5, 2) }})</option>
-                                <option value="2.0">2.0 {{ $product->unit_type }} (${{ number_format($product->effective_price * 2.0, 2) }})</option>
-                                <option value="3.0">3.0 {{ $product->unit_type }} (${{ number_format($product->effective_price * 3.0, 2) }})</option>
+                                @foreach($qtyOptions as $opt)
+                                    <option value="{{ $opt }}">
+                                        {{ $product->formatQuantity($opt) }} (${{ number_format($product->effective_price * $opt, 2) }})
+                                    </option>
+                                @endforeach
                             </select>
-                        @else
-                            <select 
-                                name="quantity" 
-                                class="bg-white border border-emerald-300 rounded-xl px-4 py-3 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            >
-                                <option value="1" selected>1 {{ $product->unit_type }} (${{ number_format($product->effective_price * 1, 2) }})</option>
-                                <option value="2">2 {{ $product->unit_type }}s (${{ number_format($product->effective_price * 2, 2) }})</option>
-                                <option value="3">3 {{ $product->unit_type }}s (${{ number_format($product->effective_price * 3, 2) }})</option>
-                                <option value="5">5 {{ $product->unit_type }}s (${{ number_format($product->effective_price * 5, 2) }})</option>
-                            </select>
-                        @endif
 
-                        <button 
-                            type="submit" 
-                            class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-6 rounded-xl transition shadow-sm hover:shadow flex items-center justify-center gap-2"
-                        >
-                            <span class="text-lg">🛒</span>
-                            <span>Add to Organic Basket</span>
-                        </button>
+                            <button 
+                                type="submit" 
+                                class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-6 rounded-xl transition shadow-sm hover:shadow flex items-center justify-center gap-2"
+                            >
+                                <span class="text-lg">🛒</span>
+                                <span>Add to Organic Basket</span>
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] text-emerald-800 mt-2.5 flex items-center gap-1.5 font-medium">
+                            <span>🚚</span> Packaged fresh in biodegradable chilled totes. Free delivery above $35.
+                        </p>
+                    </form>
+                @else
+                    <div class="p-5 rounded-2xl bg-stone-100 border border-stone-200 text-center">
+                        <strong class="text-rose-700 text-sm block mb-1">Currently Out of Stock</strong>
+                        <p class="text-xs text-stone-500">Fresh harvest batches are restocked regularly. Check back soon!</p>
                     </div>
-
-                    <p class="text-[11px] text-emerald-800 mt-2.5 flex items-center gap-1.5 font-medium">
-                        <span>🚚</span> Packaged fresh in biodegradable chilled totes. Free delivery above $35.
-                    </p>
-                </form>
+                @endif
             </div>
         </div>
     </div>
