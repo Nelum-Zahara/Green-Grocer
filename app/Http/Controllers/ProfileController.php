@@ -15,17 +15,23 @@ class ProfileController extends Controller
      */
     public function show(): View|RedirectResponse
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login')->with('info', 'Please sign in to view your profile.');
         }
 
         $user = Auth::user();
 
-        // Fetch orders associated with user_id or matching customer_email
+        // Match authenticated user's own orders, plus guest orders only if email is verified
         $orders = Order::with(['items', 'deliverySlot'])
             ->where(function ($q) use ($user) {
-                $q->where('user_id', $user->id)
-                  ->orWhere('customer_email', $user->email);
+                $q->where('user_id', $user->id);
+
+                if ($user->hasVerifiedEmail()) {
+                    $q->orWhere(function ($guestQuery) use ($user) {
+                        $guestQuery->whereNull('user_id')
+                            ->where('customer_email', $user->email);
+                    });
+                }
             })
             ->latest()
             ->paginate(10);
@@ -45,7 +51,22 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $user->id],
         ]);
 
-        $user->update($validated);
+        $emailChanged = strtolower($validated['email']) !== strtolower($user->email);
+
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+
+            return back()->with('success', 'Profile updated! Please check your new email address for a verification link.');
+        }
 
         return back()->with('success', 'Profile information updated successfully.');
     }

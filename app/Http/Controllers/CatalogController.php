@@ -62,9 +62,7 @@ class CatalogController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
-        $featuredCategories = Category::where('is_featured', true)->take(6)->get();
-
-        return view('catalog.index', compact('categories', 'products', 'featuredCategories'));
+        return view('catalog.index', compact('categories', 'products'));
     }
 
     /**
@@ -72,7 +70,10 @@ class CatalogController extends Controller
      */
     public function show(string $slug): View
     {
-        $product = Product::with('category')->where('slug', $slug)->firstOrFail();
+        $product = Product::with('category')
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
         $relatedProducts = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('is_active', true)

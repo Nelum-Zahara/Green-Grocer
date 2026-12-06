@@ -78,6 +78,15 @@
 
                             <div class="flex items-center justify-between sm:justify-end gap-6">
                                 <!-- Quantity Control -->
+                                @php
+                                    $step = (float) ($item['step_quantity'] ?? 1);
+                                    $minQty = (float) ($item['min_quantity'] ?? $step);
+                                    $stockQty = (float) ($item['stock_quantity'] ?? 999999);
+                                    $prevQty = round($item['quantity'] - $step, 2);
+                                    $prevValue = $prevQty < $minQty ? 0 : $prevQty;
+                                    $nextQty = round($item['quantity'] + $step, 2);
+                                    $canIncrement = $nextQty <= $stockQty;
+                                @endphp
                                 <form action="{{ route('cart.update') }}" method="POST" class="flex items-center border border-stone-200 rounded-lg overflow-hidden bg-stone-50">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $id }}">
@@ -85,7 +94,8 @@
                                     <button 
                                         type="submit" 
                                         name="quantity" 
-                                        value="{{ max(0, $item['quantity'] - ($item['step_quantity'] ?? 1)) }}" 
+                                        value="{{ $prevValue }}" 
+                                        title="{{ $prevValue === 0 ? 'Remove item' : 'Decrease quantity' }}"
                                         class="px-3 py-1.5 text-stone-600 hover:bg-stone-200 transition font-bold text-sm"
                                     >
                                         -
@@ -98,8 +108,10 @@
                                     <button 
                                         type="submit" 
                                         name="quantity" 
-                                        value="{{ $item['quantity'] + ($item['step_quantity'] ?? 1) }}" 
-                                        class="px-3 py-1.5 text-stone-600 hover:bg-stone-200 transition font-bold text-sm"
+                                        value="{{ $nextQty }}" 
+                                        @if(!$canIncrement) disabled @endif
+                                        title="{{ $canIncrement ? 'Increase quantity' : 'Maximum stock reached' }}"
+                                        class="px-3 py-1.5 text-stone-600 hover:bg-stone-200 transition font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         +
                                     </button>

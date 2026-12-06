@@ -13,7 +13,7 @@ class NewsletterController extends Controller
      */
     public function subscribe(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('newsletter', [
             'email' => ['required', 'email', 'max:150'],
         ]);
 

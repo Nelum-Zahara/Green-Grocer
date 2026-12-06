@@ -170,7 +170,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                             <label class="p-3.5 border border-stone-200 rounded-xl flex items-center gap-3 cursor-pointer hover:border-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50">
-                                <input type="radio" name="payment_method" value="cod" checked class="text-emerald-600 focus:ring-emerald-500">
+                                <input type="radio" name="payment_method" value="cod" {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
                                 <div>
                                     <strong class="text-stone-900 block text-xs">💵 Cash on Delivery (COD)</strong>
                                     <span class="text-stone-500 text-[10px]">Inspect fresh produce at doorstep before paying</span>
@@ -178,13 +178,14 @@
                             </label>
 
                             <label class="p-3.5 border border-stone-200 rounded-xl flex items-center gap-3 cursor-pointer hover:border-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50">
-                                <input type="radio" name="payment_method" value="card" class="text-emerald-600 focus:ring-emerald-500">
+                                <input type="radio" name="payment_method" value="card" {{ old('payment_method') === 'card' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
                                 <div>
-                                    <strong class="text-stone-900 block text-xs">💳 Credit / Debit Card (Online)</strong>
-                                    <span class="text-stone-500 text-[10px]">Secure encrypted online checkout</span>
+                                    <strong class="text-stone-900 block text-xs">💳 Card on Delivery / POS</strong>
+                                    <span class="text-stone-500 text-[10px]">Pay by debit or credit card when delivered</span>
                                 </div>
                             </label>
                         </div>
+                        @error('payment_method') <span class="text-rose-600 mt-1 block text-xs">{{ $message }}</span> @enderror
                     </div>
                 </div>
 

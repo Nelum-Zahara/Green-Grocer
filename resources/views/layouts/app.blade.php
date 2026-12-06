@@ -226,6 +226,18 @@
         </div>
     @endif
 
+    @if(session('info'))
+        <div class="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-3">
+            <div class="container mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-medium">
+                    <span class="text-amber-600 font-bold">ℹ</span>
+                    <span>{{ session('info') }}</span>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold">&times;</button>
+            </div>
+        </div>
+    @endif
+
     <!-- Main Page Content -->
     <main class="flex-grow">
         @yield('content')
@@ -281,6 +293,9 @@
                         <input type="email" name="email" placeholder="Your email address" required class="w-full text-xs bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
                         <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">Join</button>
                     </form>
+                    @if($errors->newsletter->has('email'))
+                        <p class="text-rose-400 text-[11px] mt-1.5 font-semibold">{{ $errors->newsletter->first('email') }}</p>
+                    @endif
                 </div>
             </div>
 

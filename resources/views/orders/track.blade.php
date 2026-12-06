@@ -7,35 +7,54 @@
         <div class="text-center mb-8">
             <span class="text-4xl block mb-2">🚚</span>
             <h1 class="font-display text-3xl font-bold text-stone-900">Track Your Fresh Delivery</h1>
-            <p class="text-xs text-stone-500 mt-1">Enter your GreenGrocer order number from your confirmation receipt.</p>
+            <p class="text-xs text-stone-500 mt-1">Enter your GreenGrocer order number and the email address used at checkout.</p>
         </div>
 
         <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-xs mb-8">
             <form action="{{ route('orders.track') }}" method="GET" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Order Number
                     </label>
-                    <div class="flex gap-2">
-                        <input 
-                            type="text" 
-                            name="order_number" 
-                            required 
-                            value="{{ request('order_number') }}" 
-                            placeholder="e.g. GG-ABCD-1234"
-                            class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-900 font-mono text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 uppercase"
-                        >
-                        <button 
-                            type="submit" 
-                            class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-xs"
-                        >
-                            Track
-                        </button>
-                    </div>
+                    <input 
+                        type="text" 
+                        name="order_number" 
+                        required 
+                        value="{{ request('order_number') }}" 
+                        placeholder="e.g. GG-ABCD-1234"
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-900 font-mono text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 uppercase"
+                    >
+                    @error('order_number')
+                        <span class="text-rose-600 text-xs block mt-1 font-semibold">{{ $message }}</span>
+                    @enderror
                 </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
+                        Email Address (For Verification)
+                    </label>
+                    <input 
+                        type="email" 
+                        name="email" 
+                        required 
+                        value="{{ request('email', auth()->user()?->email) }}" 
+                        placeholder="you@example.com"
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-900 text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                    >
+                    @error('email')
+                        <span class="text-rose-600 text-xs block mt-1 font-semibold">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-3 rounded-xl text-xs transition shadow-xs"
+                >
+                    Verify & Track Order
+                </button>
             </form>
 
-            @if(request()->filled('order_number'))
+            @if(request()->filled('order_number') && request()->filled('email'))
                 <div class="mt-8 pt-6 border-t border-stone-100">
                     @if($order)
                         <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 text-xs">
@@ -65,8 +84,8 @@
                         </div>
                     @else
                         <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 text-rose-900 text-xs text-center">
-                            <strong>Order not found.</strong>
-                            <p class="mt-1 text-rose-700">Please check the order number format (e.g. GG-ABCD-1234) and try again.</p>
+                            <strong>No matching order found.</strong>
+                            <p class="mt-1 text-rose-700">Please verify both your order number (e.g. GG-ABCD-1234) and checkout email address.</p>
                         </div>
                     @endif
                 </div>
@@ -76,4 +95,3 @@
     </div>
 </div>
 @endsection
-
