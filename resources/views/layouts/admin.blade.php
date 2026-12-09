@@ -80,6 +80,18 @@
                     <span class="text-base">📦</span>
                     <span>Customer Orders</span>
                 </a>
+
+                <div class="pt-4 pb-1 px-3 text-[10px] uppercase tracking-wider font-bold text-stone-500">
+                    Accounts & Roles
+                </div>
+
+                <a 
+                    href="{{ route('admin.users.index') }}" 
+                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.users.*') ? 'bg-emerald-800 text-white font-bold' : 'hover:bg-stone-800 text-stone-400 hover:text-white' }}"
+                >
+                    <span class="text-base">👥</span>
+                    <span>Users & Roles</span>
+                </a>
             </nav>
         </div>
 

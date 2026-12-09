@@ -15,7 +15,7 @@
                     <p class="text-xs text-stone-500 mt-0.5">{{ $user->email }} • Member since {{ $user->created_at->format('M Y') }}</p>
                     <div class="flex items-center gap-2 mt-2">
                         <span class="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            🌱 GreenGrocer Conscious Member
+                            {{ $user->isAdmin() ? '🛡️ Admin Account' : '👤 User Account' }}
                         </span>
                         @if($user->hasVerifiedEmail())
                             <span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">

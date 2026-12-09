@@ -256,7 +256,7 @@ class ExampleTest extends TestCase
         $this->assertGuest();
         $this->assertDatabaseHas('users', [
             'email' => 'buyer@organic.local',
-            'role' => 'customer',
+            'role' => User::ROLE_USER,
         ]);
 
         Event::assertDispatched(Registered::class);
@@ -781,5 +781,41 @@ class ExampleTest extends TestCase
 
         $this->assertNull($user->fresh()->email_verified_at);
         Notification::assertSentTimes(\Illuminate\Auth\Notifications\VerifyEmail::class, 1);
+    }
+
+    /**
+     * Test two user types (admin and user) helpers and admin user-role management.
+     */
+    public function test_admin_can_manage_admin_and_user_account_types(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $regularUser = User::factory()->create(['name' => 'Shopper User']);
+
+        $this->assertTrue($admin->isAdmin());
+        $this->assertFalse($admin->isUser());
+        $this->assertTrue($regularUser->isUser());
+        $this->assertFalse($regularUser->isAdmin());
+
+        // Non-admin user cannot access /admin/users
+        $this->actingAs($regularUser)->get('/admin/users')->assertForbidden();
+
+        // Admin can view users list and promote a user to admin
+        $this->actingAs($admin)->get('/admin/users')
+            ->assertStatus(200)
+            ->assertSee('Users & Account Types', false)
+            ->assertSee('Shopper User');
+
+        $this->actingAs($admin)->post('/admin/users/' . $regularUser->id . '/role', [
+            'role' => User::ROLE_ADMIN,
+        ])->assertRedirect();
+
+        $this->assertTrue($regularUser->fresh()->isAdmin());
+
+        // Admin cannot demote themselves
+        $this->actingAs($admin)->post('/admin/users/' . $admin->id . '/role', [
+            'role' => User::ROLE_USER,
+        ])->assertSessionHas('error');
+
+        $this->assertTrue($admin->fresh()->isAdmin());
     }
 }

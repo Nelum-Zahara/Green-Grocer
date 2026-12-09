@@ -114,7 +114,7 @@ class AuthController extends Controller
     public function showRegisterForm(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('catalog.index');
+            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'catalog.index');
         }
 
         return view('auth.register');
@@ -131,11 +131,13 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+        $user->role = User::ROLE_USER;
+        $user->save();
 
         // Dispatch Registered event to trigger email verification notification
         event(new Registered($user));
